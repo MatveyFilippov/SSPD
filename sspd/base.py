@@ -72,18 +72,26 @@ if LOCAL_SERVICE_CONTENT_PATH:
         local_service_content = file.read()
 SERVICE_CONTENT = local_service_content or f"""[Unit]
 Description={REMOTE_SERVICE_FILENAME.removesuffix(".service")}
-After=syslog.target
-After=network.target
+Wants=network-online.target
+After=network-online.target
 
 [Service]
-WorkingDirectory={REMOTE_PROJECT_DIR_PATH}
+Type=simple
 
 User={REMOTE_USERNAME}
 Group={REMOTE_USERNAME}
 
-Type=simple
+WorkingDirectory={REMOTE_PROJECT_DIR_PATH}
+ExecStart={REMOTE_PROJECT_DIR_PATH}/{CORE_VENV_DIR_NAME}/bin/python3 -u {REMOTE_PROJECT_DIR_PATH}/{CORE_PROJECT_FILE_TO_RUN}
+
 Restart=always
-ExecStart={REMOTE_PROJECT_DIR_PATH}/{CORE_VENV_DIR_NAME}/bin/python3 {REMOTE_PROJECT_DIR_PATH}/{CORE_PROJECT_FILE_TO_RUN}
+RestartSec=5s
+
+KillSignal=SIGTERM
+TimeoutStopSec=90s
+
+StandardOutput=journal
+StandardError=journal
 
 [Install]
 WantedBy=multi-user.target"""
